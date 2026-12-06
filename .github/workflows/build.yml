@@ -12,22 +12,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Ekstrak zip
-        run: unzip -q Mobilador.zip
+        run: unzip -q Mobilador-keymapper.zip
+
+      - name: Ambil source native (wayland, libffi)
+        working-directory: Mobilador-keymapper/app/src/main/cpp/third-party
+        run: |
+          rm -rf wayland libffi wayland-protocols
+          git clone --depth 1 --branch 1.24.0 https://gitlab.freedesktop.org/wayland/wayland.git wayland
+          git clone --depth 1 --branch v3.4.6 https://github.com/libffi/libffi.git libffi
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
+          java-version: 21
 
       - name: Build debug APK
-        working-directory: Mobilador
-        run: gradle assembleDebug --no-daemon
+        working-directory: Mobilador-keymapper
+        run: |
+          chmod +x gradlew
+          ./gradlew app:assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: MOBILADOR-debug-apk
-          path: Mobilador/app/build/outputs/apk/debug/*.apk
+          path: Mobilador-keymapper/app/build/outputs/apk/debug/*.apk
